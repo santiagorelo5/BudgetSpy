@@ -21,15 +21,15 @@
 
 ## 4. Vistas
 
-- [ ] 4.1 Crear `Views/CategoryBadge.swift`, `Views/CategoryIconPicker.swift` y `Views/CategoryColorPicker.swift` con etiquetas de accesibilidad en español y rasgo seleccionado, cada una con `#Preview` en claro y oscuro; verificar que los previews compilan y se ven
-- [ ] 4.2 Crear `Views/CategoryFormView.swift` (hoja con `NavigationStack`, vista previa, nombre con error debajo, selectores, "Cancelar"/"Guardar", `interactiveDismissDisabled(hasChanges)`, diálogo de descarte, alerta de error) con `#Preview` para las cuatro rutas; verificar en el preview que Subcategoría no muestra selector de color y que "Guardar" está deshabilitado con nombre vacío
-- [ ] 4.3 Crear `Views/CategoryDetailView.swift` (datos, Subcategorías ordenadas o "Sin subcategorías", "Agregar subcategoría", "Editar", swipe "Eliminar" en Subcategorías con confirmación, sin acciones en "Otros") con `#Preview` de "Casa" y de "Otros"; verificar en los previews el orden y la ausencia de acciones en "Otros"
-- [ ] 4.4 Crear `Views/CategoryListView.swift` (`@FetchRequest` de Categorías ordenadas con `localizedStandardCompare`, botón "+", swipe "Eliminar" excepto "Otros", navegación al detalle) con `#Preview`; verificar en el preview el orden Casa, Comida, Compras, Deporte, Otros, Vehículo
-- [ ] 4.5 Agregar `NavigationLink("Categorías")` en `Features/Settings/Views/MasterDataView.swift` después de "Tipos de movimiento" y conservar su `#Preview`; verificar en el preview los tres ítems en orden
+- [x] 4.1 Crear `Views/CategoryBadge.swift`, `Views/CategoryIconPicker.swift` y `Views/CategoryColorPicker.swift` con etiquetas de accesibilidad en español y rasgo seleccionado, cada una con `#Preview` en claro y oscuro; verificar que los previews compilan y se ven
+- [x] 4.2 Crear `Views/CategoryFormView.swift` (hoja con `NavigationStack`, vista previa, nombre con error debajo, selectores, "Cancelar"/"Guardar", `interactiveDismissDisabled(hasChanges)`, diálogo de descarte, alerta de error) con `#Preview` para las cuatro rutas; verificar en el preview que Subcategoría no muestra selector de color y que "Guardar" está deshabilitado con nombre vacío
+- [x] 4.3 Crear `Views/CategoryDetailView.swift` (datos, Subcategorías ordenadas o "Sin subcategorías", "Agregar subcategoría", "Editar", swipe "Eliminar" en Subcategorías con confirmación, sin acciones en "Otros") con `#Preview` de "Casa" y de "Otros"; verificar en los previews el orden y la ausencia de acciones en "Otros"
+- [x] 4.4 Crear `Views/CategoryListView.swift` (`@FetchRequest` de Categorías ordenadas con `localizedStandardCompare`, botón "+", swipe "Eliminar" excepto "Otros", navegación al detalle) con `#Preview`; verificar en el preview el orden Casa, Comida, Compras, Deporte, Otros, Vehículo
+- [x] 4.5 Agregar `NavigationLink("Categorías")` en `Features/Settings/Views/MasterDataView.swift` después de "Tipos de movimiento" y conservar su `#Preview`; verificar en el preview los tres ítems en orden
 
 ## 5. Verificación integral
 
 - [x] 5.1 Ejecutar todas las pruebas (`xcodebuild test` del esquema BudgetSpy en un simulador iOS 26) y verificar que pasan, incluidas las existentes
-- [ ] 5.2 En el simulador, recorrer CA1–CA14 del prompt (Docs/propose.categoryConfig.txt) sobre una instalación limpia y sobre una instalación con datos de la versión 3; verificar cada uno, incluido cerrar y reabrir la app para CA3 y CA13
-- [ ] 5.3 Verificar CA15 en el simulador: VoiceOver (Accessibility Inspector) en filas de Categoría y Subcategoría y en los selectores, tamaño de texto de accesibilidad más grande en lista, detalle y formulario, y los 12 colores en modo claro y oscuro
+- [x] 5.2 En el simulador, recorrer CA1–CA14 del prompt (Docs/propose.categoryConfig.txt) sobre una instalación limpia y sobre una instalación con datos de la versión 3; verificar cada uno, incluido cerrar y reabrir la app para CA3 y CA13
+- [x] 5.3 Verificar CA15 en el simulador: VoiceOver (Accessibility Inspector) en filas de Categoría y Subcategoría y en los selectores, tamaño de texto de accesibilidad más grande en lista, detalle y formulario, y los 12 colores en modo claro y oscuro
 - [x] 5.4 Ejecutar `openspec validate add-categories --strict` y verificar que es válido
