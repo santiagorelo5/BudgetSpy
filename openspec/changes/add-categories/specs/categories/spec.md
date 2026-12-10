@@ -135,11 +135,11 @@ Al tocar "Categorías" en Datos Maestros, el sistema MUST mostrar la pantalla "C
 - **THEN** se abre el detalle de "Casa"
 
 ### Requirement: Detalle de una Categoría
-El detalle de una Categoría MUST mostrar su ícono en un círculo de su color, su nombre y el nombre de su color, y la lista de sus Subcategorías, cada una con su ícono en el color de la Categoría y su nombre, ordenadas alfabéticamente sin distinguir mayúsculas ni tildes. Si la Categoría no tiene Subcategorías, el sistema MUST mostrar el texto "Sin subcategorías". El detalle de cualquier Categoría excepto "Otros" MUST mostrar el botón "Editar" y el botón "Agregar subcategoría".
+El detalle de una Categoría MUST mostrar su ícono en un círculo de su color, su nombre, y la lista de sus Subcategorías, cada una con su ícono en el color de la Categoría y su nombre, ordenadas alfabéticamente sin distinguir mayúsculas ni tildes. El detalle MUST NOT mostrar el nombre del color. Si la Categoría no tiene Subcategorías, el sistema MUST mostrar el texto "Sin subcategorías". El detalle de cualquier Categoría excepto "Otros" MUST mostrar el botón "Editar" y el botón "Agregar subcategoría".
 
 #### Scenario: Detalle con Subcategorías
 - **WHEN** el usuario abre el detalle de "Vehículo" en la primera apertura
-- **THEN** ve el ícono car.fill en un círculo morado, el nombre "Vehículo" y el color "Morado"
+- **THEN** ve el ícono car.fill en un círculo morado y el nombre "Vehículo", sin el texto del color
 - **AND** ve, en este orden, Gasolina, Mantenimiento, Parqueo y Seguro, con sus íconos en morado
 
 #### Scenario: Detalle sin Subcategorías

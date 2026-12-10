@@ -27,12 +27,8 @@ struct CategoryDetailView: View {
             Section {
                 HStack(spacing: 16) {
                     CategoryBadge(iconName: category.icon.symbolName, color: category.categoryColor, size: .large)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(category.displayName)
-                            .font(.title2.bold())
-                        Text(category.categoryColor.displayName)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text(category.displayName)
+                        .font(.title2.bold())
                 }
                 .accessibilityElement(children: .combine)
             }
