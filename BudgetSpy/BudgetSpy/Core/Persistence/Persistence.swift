@@ -58,6 +58,12 @@ struct PersistenceController {
         } catch {
             Self.logger.error("No se pudieron crear los tipos de movimiento: \(error)")
         }
+
+        do {
+            try CategorySeeder.seed(in: container.viewContext)
+        } catch {
+            Self.logger.error("No se pudieron crear las categorías: \(error)")
+        }
     }
 
     private static func insertSampleData(in context: NSManagedObjectContext) throws {
