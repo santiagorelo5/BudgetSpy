@@ -1,0 +1,103 @@
+/opsx:propose add-categories — Crear las Categorías semilla y permitir al usuario consultarlas, crearlas, editarlas y eliminarlas desde Configuración → Datos Maestros.
+
+Contexto: ya existen la barra de navegación inferior (Inicio / Configuración), la pantalla Configuración (ítems "Datos Maestros" y "Apariencia") y la pantalla Datos Maestros, que hoy muestra "Tipos de cuenta" y "Tipos de movimiento". Este change agrega un tercer ítem, "Categorías", al final de la lista de Datos Maestros. No crea pantallas de Configuración ni de Datos Maestros nuevas; modifica el requisito de `account-types` que hoy exige exactamente 2 ítems en Datos Maestros.
+
+## 1. Historias de usuario
+- HU1 - Yo como usuario quiero ver en Configuración qué Categorías y Subcategorías existen, para saber cómo voy a clasificar mis Movimientos.
+- HU2 - Yo como usuario quiero crear Categorías y Subcategorías con su ícono y color, para adaptar la clasificación a mis gastos.
+- HU3 - Yo como usuario quiero editar el nombre, el ícono y el color de las Categorías y Subcategorías, para ajustarlas a mi gusto.
+- HU4 - Yo como usuario quiero eliminar las Categorías y Subcategorías que no uso.
+
+## 2. Glosario
+- Categoría: clasificación de primer nivel para agrupar Movimientos (p. ej. "Casa"). Tiene nombre, ícono y color.
+- Subcategoría: clasificación de segundo nivel que pertenece a una sola Categoría (p. ej. "Casa > Alquiler"). Tiene nombre e ícono; su color es siempre el de su Categoría.
+- Categoría semilla: Categoría o Subcategoría que la app crea sola la primera vez que se abre (sección 3).
+- "Otros": Categoría semilla de respaldo. Es la única que no se puede editar ni eliminar.
+- Usar siempre estos términos; no usar "tipo de categoría", "categoría padre" ni "nivel".
+
+## 3. Reglas de negocio (con ejemplos)
+- Entidad "Categoría", campos:
+    nombre: obligatorio; de 1 a 30 caracteres; se ignoran los espacios al inicio y al final.
+      Ej.: "Mascotas" → válido; "" o "   " → error "El nombre es obligatorio"; un nombre de 31 caracteres → no se puede escribir el carácter 31.
+    ícono: obligatorio; se elige de una lista fija de íconos (SF Symbols) relacionados con categorías de gasto comunes (hogar, comida, transporte, salud, ocio, compras, mascotas, educación, viajes...). Por defecto: el primero de la lista.
+    color: obligatorio; se elige de una paleta fija de 12 colores: Rojo, Naranja, Amarillo, Verde, Menta, Turquesa, Azul, Índigo, Morado, Rosa, Marrón, Gris. Por defecto: Rojo. Varias Categorías pueden compartir color.
+- Entidad "Subcategoría", campos:
+    nombre: mismas reglas que en Categoría.
+    ícono: obligatorio; misma lista de íconos. Puede ser igual o distinto al de su Categoría.
+    color: no se elige; siempre es el de su Categoría. Si cambia el color de la Categoría, todas sus Subcategorías lo toman de inmediato.
+    Categoría: obligatoria; es la Categoría en la que se creó y no se puede cambiar después.
+- Solo hay dos niveles: una Subcategoría no puede tener Subcategorías.
+- Unicidad (sin distinguir mayúsculas, minúsculas ni tildes):
+    No pueden existir dos Categorías con el mismo nombre. Ej.: existe "Casa" → crear o renombrar otra a "casa" da el error "Ya existe una Categoría con ese nombre". Lo mismo aplica a "otros".
+    Dentro de una misma Categoría no pueden existir dos Subcategorías con el mismo nombre. Ej.: "Casa > Servicios" y "Vehículo > Servicios" → válido; un segundo "Casa > servicios" → error "Ya existe esa Subcategoría en Casa".
+    Una Subcategoría sí puede llamarse igual que una Categoría (p. ej. "Casa > Compras").
+- Categorías semilla. Formato: Categoría (Subcategorías) — color. El ícono de cada una representa su nombre:
+    Casa (Alquiler, Servicios, Reparación) — Amarillo
+    Comida (Restaurante, Bar, Salidas) — Rojo
+    Compras (Ropa, Tecnología) — Azul
+    Deporte (Gym, Terapia) — Verde
+    Vehículo (Gasolina, Seguro, Parqueo, Mantenimiento) — Morado
+    Otros (sin Subcategorías) — Gris
+  Íconos:
+    Casa: house.fill · Alquiler: key.fill · Servicios: lightbulb.fill · Reparación: hammer.fill
+    Comida: fork.knife · Restaurante: takeoutbag.and.cup.and.straw.fill · Bar: wineglass.fill · Salidas: party.popper.fill
+    Compras: bag.fill · Ropa: tshirt.fill · Tecnología: laptopcomputer
+    Deporte: figure.run · Gym: dumbbell.fill · Terapia: cross.case.fill
+    Vehículo: car.fill · Gasolina: fuelpump.fill · Seguro: checkmark.shield.fill · Parqueo: parkingsign.circle.fill · Mantenimiento: wrench.and.screwdriver.fill
+    Otros: ellipsis.circle.fill
+- Creación de las semillas: la app crea las Categorías semilla solo la primera vez que se abre. Si el usuario luego elimina o renombra una, no se vuelve a crear. "Otros" siempre debe existir: si falta al abrir la app, se crea. Abrir la app varias veces nunca duplica Categorías.
+- Categoría "Otros": Categoría de respaldo que en un change futuro se usará en los Movimientos de "Saldo inicial" y "Ajuste de saldo" de una Cuenta. En este change solo se crea y se muestra. No se puede editar (nombre, ícono ni color), no se puede eliminar y no admite Subcategorías.
+- Qué se puede hacer con cada una:
+    Cualquier Categoría excepto "Otros" (semilla o creada por el usuario): editar nombre, ícono y color; agregarle Subcategorías; eliminarla.
+    Cualquier Subcategoría (semilla o creada por el usuario): editar nombre e ícono; eliminarla.
+
+## 4. Requisitos funcionales
+- RF1 - En Configuración → Datos Maestros aparece un tercer ítem, "Categorías", después de "Tipos de cuenta" y "Tipos de movimiento". Al tocarlo se abre la pantalla "Categorías".
+- RF2 - La pantalla "Categorías" lista todas las Categorías, cada una con su ícono dentro de un círculo de su color y su nombre, ordenadas alfabéticamente (sin distinguir mayúsculas ni tildes). Al tocar una Categoría se abre su detalle, que muestra sus datos y sus Subcategorías (ícono en su color y nombre), ordenadas alfabéticamente. Si la Categoría no tiene Subcategorías, se muestra el texto "Sin subcategorías".
+- RF3 - Crear Categoría: botón "+" en la barra de la pantalla "Categorías". Abre un formulario modal con nombre, ícono y color, una vista previa del ícono en su color y los botones "Cancelar" y "Guardar". "Guardar" se habilita solo cuando el nombre es válido. Al guardar, el formulario se cierra y la nueva Categoría aparece en la lista en su posición alfabética.
+- RF4 - Crear Subcategoría: botón "Agregar subcategoría" en el detalle de una Categoría. No aparece en el detalle de "Otros". Abre un formulario modal con nombre e ícono; el ícono se ve en el color de la Categoría, que no se puede cambiar. Al guardar, vuelve al detalle con la Subcategoría en su posición alfabética.
+- RF5 - Editar: el botón "Editar" en el detalle de una Categoría abre el formulario de Categoría con sus valores actuales; tocar una Subcategoría abre el formulario de Subcategoría con sus valores actuales. Al guardar, los cambios se ven de inmediato en la lista y en el detalle, y la lista se reordena si cambió el nombre. El detalle de "Otros" no muestra el botón "Editar".
+- RF6 - Eliminar: deslizar a la izquierda sobre una Categoría o Subcategoría muestra "Eliminar" y pide confirmación. Al eliminar una Categoría con Subcategorías, el mensaje advierte que también se eliminan sus N Subcategorías. La eliminación es definitiva. Sobre "Otros", deslizar no muestra ninguna acción.
+- RF7 - Cancelar o volver desde un formulario con cambios sin guardar pide confirmación para descartarlos; sin cambios, se cierra directamente.
+
+## 5. Estados y casos borde
+- Estado inicial: la lista muestra las 6 Categorías semilla con sus Subcategorías.
+- Lista casi vacía: si el usuario elimina todas las Categorías que puede, la lista muestra solo "Otros".
+- Errores de validación: el mensaje se muestra debajo del campo nombre y "Guardar" queda deshabilitado mientras haya error.
+- Renombrar una Categoría o Subcategoría a su mismo nombre (o solo cambiando mayúsculas) no da error de duplicado.
+- Cambiar el color de una Categoría cambia el color de todas sus Subcategorías.
+- Semillas eliminadas o renombradas: no se recrean al volver a abrir la app (salvo "Otros", que no se puede eliminar ni renombrar).
+
+## 6. Criterios de aceptación (verificables sin código)
+- CA1 (RF1) - En Configuración → Datos Maestros aparecen, en este orden, "Tipos de cuenta", "Tipos de movimiento" y "Categorías".
+- CA2 (RF2) - En la primera apertura existen Casa, Comida, Compras, Deporte, Otros y Vehículo (en ese orden alfabético), cada una con sus Subcategorías, colores e íconos de la sección 3; "Otros" es gris y no tiene Subcategorías.
+- CA3 (RF2) - Tras cerrar y abrir la app varias veces, no hay Categorías ni Subcategorías duplicadas.
+- CA4 (RF5) - Se puede renombrar "Casa" a "Hogar" y cambiar su ícono y su color; "Alquiler", "Servicios" y "Reparación" toman el nuevo color.
+- CA5 (RF5) - Se puede renombrar la Subcategoría "Gym" a "Gimnasio" y cambiar su ícono, pero no su color.
+- CA6 (RF4) - Se puede agregar la Subcategoría "Internet" a "Casa" y aparece en su detalle con el color de Casa.
+- CA7 (RF4) - Una Subcategoría no tiene la opción "Agregar subcategoría".
+- CA8 (RF4, RF5, RF6) - "Otros" no muestra "Editar", "Agregar subcategoría" ni la opción de eliminar.
+- CA9 (RF3) - No se puede crear una Categoría "casa" ni "otros" si ya existen "Casa" y "Otros"; se muestra el error y "Guardar" queda deshabilitado.
+- CA10 (RF4) - Se puede crear "Vehículo > Servicios" aunque exista "Casa > Servicios", pero no un segundo "Casa > Servicios".
+- CA11 (RF3) - El campo nombre no acepta más de 30 caracteres.
+- CA12 (RF6) - Se puede eliminar la Categoría semilla "Deporte", previa confirmación que advierte que se eliminan sus 2 Subcategorías, y desaparecen las tres.
+- CA13 (RF6) - Tras eliminar "Deporte" y volver a abrir la app, "Deporte" no reaparece. Tras renombrar "Casa" a "Hogar" y volver a abrir la app, no aparece una nueva "Casa".
+- CA14 (RF7) - Al tocar "Cancelar" con cambios sin guardar, se pide confirmación; sin cambios, el formulario se cierra directamente.
+- CA15 - Con VoiceOver, cada fila lee el nombre y, en Subcategorías, "subcategoría de <Categoría>"; con texto grande, las filas no se cortan; en modo oscuro, los colores son legibles.
+
+## 7. Fuera de alcance
+- Asignar Categorías a Movimientos y usar "Otros" en "Saldo inicial" o "Ajuste de saldo" (change futuro).
+- Tipo de movimiento por Categoría (Gasto o Ingreso): no se contempla en este change.
+- Proponer el ícono automáticamente a partir del nombre que escribe el usuario.
+- Reordenar Categorías manualmente, archivarlas, buscarlas o filtrarlas.
+- Mover una Subcategoría a otra Categoría o convertir una Subcategoría en Categoría (y al revés).
+- Restaurar las Categorías semilla eliminadas.
+- Presupuestos o informes por Categoría.
+- No se modifican Tipos de cuenta, Tipos de movimiento ni Apariencia.
+
+## 8. Notas técnicas (para design.md)
+- Persistencia / modelo: entidad Core Data `Category` con relación consigo misma (`parent` a uno y `children` a muchos, con borrado en cascada); un identificador estable `seedKey` solo para "Otros", que permite bloquear su edición y borrado y encontrarla en el futuro sin depender del nombre; color guardado como token de la paleta (no RGB); ícono como nombre de SF Symbol. Migración ligera.
+- Semillas: seguir el patrón de `AccountTypeSeeder` y `MovementTypeSeeder` en Core/Persistence. Como el usuario puede renombrar o eliminar las semillas, registrar que la siembra inicial ya se hizo (marca persistente) en vez de buscar las semillas por nombre. "Otros" se busca por su `seedKey` en cada apertura y se crea si falta.
+- Arquitectura: nueva feature `Features/Categories/` (lista y detalle con @FetchRequest; ViewModel para los formularios y para eliminar). Agregar el ítem en `MasterDataView`.
+- Colores: colores del sistema, que se adaptan solos a claro y oscuro.
+- Impacto en changes futuros: el change que relacione Movimientos con Categorías usará "Otros" por su `seedKey` y deberá definir qué pasa con los Movimientos al eliminar una Categoría o Subcategoría.

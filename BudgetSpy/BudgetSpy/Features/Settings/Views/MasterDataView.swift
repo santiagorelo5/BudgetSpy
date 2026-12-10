@@ -15,6 +15,9 @@ struct MasterDataView: View {
             NavigationLink("Tipos de movimiento") {
                 MovementTypeListView()
             }
+            NavigationLink("Categorías") {
+                CategoryListView()
+            }
         }
         .navigationTitle("Datos Maestros")
     }
